@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FormField extends Model
 {
-    protected $table = 'form_field';
+    // Sesuai nama tabel pada database TernateLomba.
+    protected $table = 'field_formulir';
     protected $primaryKey = 'id_field';
 
     protected $fillable = [

@@ -100,11 +100,11 @@ public function statusPendaftaran(Request $request, int $id): JsonResponse
     // Status pendaftaran harus bisa dibaca untuk lomba arsip juga.
     // Endpoint POST tetap memakai cariLomba() yang mewajibkan Aktif.
     app(LombaLifecycleService::class)->sync();
-    $lomba = Lomba::query()->with(['pengajuan', 'penghentian'])
+    $lomba = Lomba::query()->with(['pengajuan'])
         ->whereHas('pengajuan', fn ($query) => $query->where('status_pengajuan', 'Disetujui'))
         ->findOrFail($id);
-    $statusEfektif = $lomba->status_efektif;
-    $lombaAktif = $lomba->status_lomba === 'Aktif' && !$lomba->penghentian;
+    $statusEfektif = $lomba->status_lomba;
+    $lombaAktif = $lomba->status_lomba === 'Aktif';
     $pengajuan = $lomba->pengajuan;
 
     // Hanya peserta yang telah diterima penyelenggara dihitung dalam progres kuota.
@@ -150,8 +150,6 @@ public function statusPendaftaran(Request $request, int $id): JsonResponse
 
     if (!$lombaAktif) {
         $alasan = match ($statusEfektif) {
-            'Dibatalkan' => 'Lomba dibatalkan oleh administrator.',
-            'Dihentikan' => 'Lomba dihentikan oleh administrator.',
             default => 'Lomba telah selesai. Pendaftaran ditutup.',
         };
     } elseif ($isPenyelenggara) {
@@ -475,7 +473,7 @@ public function statusPendaftaran(Request $request, int $id): JsonResponse
         $user = $request->user();
 
         $pendaftaran = Pendaftaran::query()
-            ->with(['lomba.pengajuan.kategori', 'lomba.penghentian'])
+            ->with(['lomba.pengajuan.kategori'])
             ->where('id_user', $user->getKey())
             ->orderByDesc('tanggal_pendaftaran')
             ->get();
@@ -492,7 +490,7 @@ public function statusPendaftaran(Request $request, int $id): JsonResponse
                     : null,
                 'tanggal_pendaftaran' => $item->tanggal_pendaftaran,
                 'status_pendaftaran' => $item->status_pendaftaran,
-                'status_lomba' => $item->lomba?->status_efektif,
+                'status_lomba' => $item->lomba?->status_lomba,
                 'tanggal_pelaksanaan' => $item->lomba?->pengajuan?->tanggal_pelaksanaan?->format('Y-m-d'),
                 'batas_pendaftaran' => $item->lomba?->pengajuan?->batas_pendaftaran?->format('Y-m-d'),
                 'kuota_peserta' => $item->lomba?->pengajuan?->kuota_peserta,
@@ -513,8 +511,7 @@ public function statusPendaftaran(Request $request, int $id): JsonResponse
                 'lomba.pengajuan.kategori',
                 'lomba.pengajuan.penyelenggara',
                 'lomba.pengajuan.informasiTambahan',
-                'lomba.penghentian',
-                'jawabanPendaftaran.formField',
+                                'jawabanPendaftaran.formField',
             ])
             ->where('id_pendaftaran', $id)
             ->where('id_user', $user->getKey())
@@ -558,7 +555,7 @@ public function statusPendaftaran(Request $request, int $id): JsonResponse
                     : null,
                 'tanggal_pendaftaran' => $pendaftaran->tanggal_pendaftaran,
                 'status_pendaftaran' => $pendaftaran->status_pendaftaran,
-                'status_lomba' => $pendaftaran->lomba?->status_efektif,
+                'status_lomba' => $pendaftaran->lomba?->status_lomba,
                 'tanggal_mulai_pendaftaran' => $pendaftaran->lomba?->pengajuan?->tanggal_mulai_pendaftaran?->format('Y-m-d'),
                 'tanggal_pelaksanaan' => $pendaftaran->lomba?->pengajuan?->tanggal_pelaksanaan?->format('Y-m-d'),
                 'batas_pendaftaran' => $pendaftaran->lomba?->pengajuan?->batas_pendaftaran?->format('Y-m-d'),

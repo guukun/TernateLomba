@@ -1162,31 +1162,4 @@ class ApiService {
     return Map<String, dynamic>.from(result['data'] as Map);
   }
 
-  static Future<void> cancelAdminLomba({
-    required String token,
-    required int id,
-    required String alasan,
-  }) async {
-    await _secureJson(
-      token,
-      '/admin/semua-lomba/$id/batalkan',
-      method: 'PATCH',
-      body: {'alasan': alasan},
-    );
-    notifyDataChanged();
-  }
-
-  static Future<void> stopAdminLomba({
-    required String token,
-    required int id,
-    required String alasan,
-  }) async {
-    await _secureJson(
-      token,
-      '/admin/semua-lomba/$id/hentikan',
-      method: 'PATCH',
-      body: {'alasan': alasan},
-    );
-    notifyDataChanged();
-  }
 }

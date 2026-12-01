@@ -11,20 +11,32 @@ class FavoritController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        if (!$user) return response()->json(['pesan' => 'Harus login.'], 401);
+
+        if (!$user) {
+            return response()->json(['pesan' => 'Harus login.'], 401);
+        }
 
         $rows = DB::table('favorit_lomba as f')
             ->join('lomba as l', 'l.id_lomba', '=', 'f.id_lomba')
             ->join('pengajuan_lomba as p', 'p.id_pengajuan', '=', 'l.id_pengajuan')
             ->leftJoin('kategori_lomba as k', 'k.id_kategori', '=', 'p.id_kategori')
-            ->leftJoin('users as u', 'u.id_user', '=', 'p.id_user')
+            // Database menggunakan tabel pengguna, bukan users.
+            ->leftJoin('pengguna as u', 'u.id_user', '=', 'p.id_user')
             ->where('f.id_user', '=', $user->id_user)
             ->select([
-                'l.id_lomba','l.id_pengajuan','l.status_lomba',
-                'p.nama_lomba','p.deskripsi','p.poster_lomba',
-                'p.tanggal_pelaksanaan','p.batas_pendaftaran','p.biaya',
-                'p.kuota_peserta', 'p.status_pengajuan',
-                'k.nama_kategori','u.username as nama_penyelenggara'
+                'l.id_lomba',
+                'l.id_pengajuan',
+                'l.status_lomba',
+                'p.nama_lomba',
+                'p.deskripsi',
+                'p.poster_lomba',
+                'p.tanggal_pelaksanaan',
+                'p.batas_pendaftaran',
+                'p.biaya',
+                'p.kuota_peserta',
+                'p.status_pengajuan',
+                'k.nama_kategori',
+                'u.username as nama_penyelenggara',
             ])
             ->selectSub(
                 DB::table('pendaftaran as pd')
@@ -33,7 +45,8 @@ class FavoritController extends Controller
                     ->where('pd.status_pendaftaran', 'Diterima'),
                 'jumlah_peserta'
             )
-            ->orderByDesc('f.created_at')->get();
+            ->orderByDesc('f.created_at')
+            ->get();
 
         $data = $rows->map(function ($row) {
             return [
@@ -51,29 +64,57 @@ class FavoritController extends Controller
                 'penyelenggara' => ['username' => $row->nama_penyelenggara],
             ];
         });
-        return response()->json(['pesan' => 'Favorit dimuat.', 'data' => $data]);
+
+        return response()->json([
+            'pesan' => 'Favorit dimuat.',
+            'data' => $data,
+        ]);
     }
 
     public function store(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        if (!$user) return response()->json(['pesan' => 'Harus login.'], 401);
-        $exists = DB::table('lomba')->where('id_lomba', $id)->exists();
-        if (!$exists) return response()->json(['pesan' => 'Lomba tidak ditemukan.'], 404);
+
+        if (!$user) {
+            return response()->json(['pesan' => 'Harus login.'], 401);
+        }
+
+        $exists = DB::table('lomba')
+            ->where('id_lomba', $id)
+            ->exists();
+
+        if (!$exists) {
+            return response()->json(['pesan' => 'Lomba tidak ditemukan.'], 404);
+        }
+
         DB::table('favorit_lomba')->insertOrIgnore([
-            'id_user' => $user->id_user, 'id_lomba' => $id,
+            'id_user' => $user->id_user,
+            'id_lomba' => $id,
             'created_at' => now(),
         ]);
-        return response()->json(['pesan' => 'Lomba ditambahkan ke favorit.', 'favorit' => true]);
+
+        return response()->json([
+            'pesan' => 'Lomba ditambahkan ke favorit.',
+            'favorit' => true,
+        ]);
     }
 
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        if (!$user) return response()->json(['pesan' => 'Harus login.'], 401);
+
+        if (!$user) {
+            return response()->json(['pesan' => 'Harus login.'], 401);
+        }
+
         DB::table('favorit_lomba')
             ->where('id_user', $user->id_user)
-            ->where('id_lomba', $id)->delete();
-        return response()->json(['pesan' => 'Lomba dihapus dari favorit.', 'favorit' => false]);
+            ->where('id_lomba', $id)
+            ->delete();
+
+        return response()->json([
+            'pesan' => 'Lomba dihapus dari favorit.',
+            'favorit' => false,
+        ]);
     }
 }

@@ -1,15 +1,14 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
 import '../config/appTheme.dart';
 import '../pages/beranda/homePage.dart';
 import '../pages/favorit/favoritPage.dart';
 import '../pages/lombaSaya/LombaSayaPage.dart';
 import '../pages/ajukan/formAjukanLombaPage.dart';
 import '../pages/profile/profilePage.dart';
+import '../pages/admin/adminDashboardPage.dart';
 import '../pages/admin/pengajuanPage.dart';
-import '../pages/admin/adminHubPage.dart';
+import '../pages/admin/adminLombaPage.dart';
 import '../pages/chat/chatPage.dart';
 import '../widgets/floatingNavigationBar.dart';
 import '../services/api_service.dart';
@@ -103,12 +102,12 @@ class _MainPageState extends State<MainPage>
   }
 
   void _select(int index) {
-    if (index < 0 || index > (_isAdmin ? 5 : 4) || index == _currentTab) return;
+    if (index < 0 || index > (_isAdmin ? 3 : 4) || index == _currentTab) return;
     _tabMotionController.forward(from: 0);
     setState(() {
       _currentTab = index;
-      if (index == 1) _favoriteRevision++;
-      if (index == 2) _mineRevision++;
+      if (!_isAdmin && index == 1) _favoriteRevision++;
+      if (!_isAdmin && index == 2) _mineRevision++;
     });
   }
 
@@ -132,32 +131,17 @@ class _MainPageState extends State<MainPage>
     // Admin memakai 6 tab; user tetap 5 tab.
     final List<Widget> tabs = _isAdmin
         ? [
-            AdminHubPage(
-              key: const PageStorageKey('adminHub'),
+            AdminDashboardPage(
+              key: const PageStorageKey('adminDashboard'),
               token: widget.token,
-              username: _username,
-              role: _role,
-              profileRevision: _profileRevision,
-              onOpenPengajuan: () => _select(3),
-              onOpenProfile: () => _select(5),
+              onOpenPengajuan: () => _select(2),
             ),
-            FavoritPage(
-              key: ValueKey('admin-favorite-$_favoriteRevision'),
+            AdminLombaPage(
+              key: const PageStorageKey('adminLomba'),
               token: widget.token,
-            ),
-            LombaSayaPage(
-              key: const PageStorageKey('adminMyLomba'),
-              token: widget.token,
-              refreshVersion: _mineRevision,
-              onJelajahiLomba: () => _select(0),
-              onAjukanLomba: _openAjukan,
             ),
             PengajuanPage(
               key: const PageStorageKey('adminPengajuan'),
-              token: widget.token,
-            ),
-            ChatPage(
-              key: const PageStorageKey('adminChat'),
               token: widget.token,
             ),
             ProfilePage(
@@ -217,7 +201,7 @@ class _MainPageState extends State<MainPage>
             opacity: _tabOpacity,
             child: IndexedStack(index: _currentTab, children: tabs),
           ),
-          if (_currentTab == 2)
+          if (!_isAdmin && _currentTab == 2)
             Positioned(
               right: 24,
               bottom: 116 + MediaQuery.of(context).padding.bottom,

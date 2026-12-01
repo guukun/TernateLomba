@@ -26,7 +26,7 @@ class AuthController extends Controller
                 'required',
                 'string',
                 'max:255',
-                'unique:users,username',
+                'unique:pengguna,username',
             ],
             'password' => [
                 'required',

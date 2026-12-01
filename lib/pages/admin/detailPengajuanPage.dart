@@ -1,12 +1,8 @@
 import '../../design_system/tl_playful.dart';
 import '../../widgets/app_feedback.dart';
-
 import 'package:flutter/material.dart';
-
 import '../../widgets/competition_detail_poster.dart';
-
 import 'package:intl/intl.dart';
-
 import '../../config/appTheme.dart';
 import '../../services/api_service.dart';
 
@@ -37,10 +33,7 @@ class _DetailPengajuanPageState extends State<DetailPengajuanPage> {
         widget.item['status_pengajuan']?.toString() ?? 'Menunggu';
   }
 
-  // ==========================================
   // WARNA APP THEME
-  // ==========================================
-
   Color get _primary => context.tl.primary;
   Color get _primaryDark => context.tl.primaryDark;
   Color get _cream => context.tl.cream;
@@ -51,10 +44,7 @@ class _DetailPengajuanPageState extends State<DetailPengajuanPage> {
   Color get _muted => context.tl.grey;
   Color get _outline => context.tl.fieldBorder;
 
-  // ==========================================
   // FORMAT DATA
-  // ==========================================
-
   String _formatDate(String dateString) {
     try {
       final date = DateTime.parse(dateString);
@@ -133,10 +123,7 @@ class _DetailPengajuanPageState extends State<DetailPengajuanPage> {
     return widget.item['penyelenggara']?.toString() ?? 'Tidak diketahui';
   }
 
-  // ==========================================
   // POSTER LOMBA
-  // ==========================================
-
   Widget _poster(String? posterUrl) {
     return CompetitionDetailPoster(url: posterUrl, fallback: _posterFallback());
   }
@@ -171,10 +158,7 @@ class _DetailPengajuanPageState extends State<DetailPengajuanPage> {
     );
   }
 
-  // ==========================================
   // KARTU INFORMASI LOMBA
-  // ==========================================
-
   Widget _buildLombaCard(BuildContext context) {
     final posterUrl = ApiService.publicStorageUrl(
       widget.item['poster_lomba']?.toString(),
@@ -331,10 +315,7 @@ class _DetailPengajuanPageState extends State<DetailPengajuanPage> {
     );
   }
 
-  // ==========================================
   // INFORMASI TAMBAHAN SEMI-DINAMIS
-  // ==========================================
-
   Widget _buildAdditionalInfoCard() {
     final raw = widget.item['informasi_tambahan'];
     final rows = raw is List ? raw.whereType<Map>().toList() : <Map>[];

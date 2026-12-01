@@ -17,14 +17,9 @@ class FloatingNavigationBar extends StatelessWidget {
   List<({String label, IconData icon, IconData active})> get _tabs => isAdmin
       ? [
           (
-            label: 'Home',
-            icon: Icons.home_outlined,
-            active: Icons.home_rounded,
-          ),
-          (
-            label: 'Favorit',
-            icon: Icons.favorite_border_rounded,
-            active: Icons.favorite_rounded,
+            label: 'Dashboard',
+            icon: Icons.dashboard_outlined,
+            active: Icons.dashboard_rounded,
           ),
           (
             label: 'Lomba',
@@ -37,12 +32,7 @@ class FloatingNavigationBar extends StatelessWidget {
             active: Icons.fact_check_rounded,
           ),
           (
-            label: 'Chat',
-            icon: Icons.forum_outlined,
-            active: Icons.forum_rounded,
-          ),
-          (
-            label: 'Profil',
+            label: 'Profile',
             icon: Icons.person_outline_rounded,
             active: Icons.person_rounded,
           ),

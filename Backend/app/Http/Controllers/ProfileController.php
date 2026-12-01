@@ -42,7 +42,7 @@ class ProfileController extends Controller
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('users', 'username')->ignore(
+                    Rule::unique('pengguna', 'username')->ignore(
                     $user->getKey(),
                     $user->getKeyName()
                 ),

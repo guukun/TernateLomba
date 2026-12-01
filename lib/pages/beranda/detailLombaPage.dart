@@ -176,7 +176,6 @@ class _DetailLombaPageState extends State<DetailLombaPage> {
               data['kontak_penyelenggara']?.toString() ?? '',
           'poster_lomba': data['poster_lomba']?.toString() ?? '',
           'status_lomba': data['status_lomba']?.toString() ?? '',
-          'alasan_penghentian': data['alasan_penghentian']?.toString() ?? '',
         };
 
         isLoadingDetail = false;
@@ -1211,19 +1210,6 @@ class _DetailLombaPageState extends State<DetailLombaPage> {
                                 'Lomba ini dapat dilihat sebagai arsip, tetapi pendaftaran sudah ditutup.',
                                 style: TextStyle(color: muted, fontSize: 12),
                               ),
-                              if (getValue(
-                                'alasan_penghentian',
-                                fallback: '',
-                              ).isNotEmpty) ...[
-                                SizedBox(height: 10),
-                                Text(
-                                  'Alasan: ${getValue('alasan_penghentian')}',
-                                  style: TextStyle(
-                                    color: textColor,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
                             ],
                           ),
                         ),

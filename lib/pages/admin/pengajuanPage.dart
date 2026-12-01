@@ -1,11 +1,7 @@
 import '../../design_system/tl_playful.dart';
-
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
 import '../../widgets/competition_poster_card.dart';
-
 import '../../services/api_service.dart';
 import '../../config/appTheme.dart';
 import 'detailPengajuanPage.dart';
@@ -21,10 +17,7 @@ class PengajuanPage extends StatefulWidget {
 
 class _PengajuanPageState extends State<PengajuanPage>
     with WidgetsBindingObserver {
-  // ==========================================
   // WARNA DARI APP THEME
-  // ==========================================
-
   Color get _primary => context.tl.primary;
   Color get _primaryDark => context.tl.primaryDark;
   Color get _cream => context.tl.cream;
@@ -35,23 +28,20 @@ class _PengajuanPageState extends State<PengajuanPage>
   Color get _outline => context.tl.fieldBorder;
 
   static const List<String> _filters = [
+    'Semua',
     'Menunggu',
     'Ditolak',
     'Diterima',
-    'Sedang Aktif',
   ];
 
-  // ==========================================
   // STATE
-  // ==========================================
-
   List<Map<String, dynamic>> _items = [];
 
   bool _loading = true;
 
   String? _error;
 
-  String? _activeFilter;
+  String? _activeFilter = 'Semua';
   bool _isFetching = false;
   bool _appIsResumed = true;
   int _requestVersion = 0;
@@ -68,10 +58,7 @@ class _PengajuanPageState extends State<PengajuanPage>
     _startRealtimePolling();
   }
 
-  // ==========================================
   // MEMUAT DAN MENYINKRONKAN DATA
-  // ==========================================
-
   Future<void> _load({bool showLoading = true}) async {
     if (!mounted || _isFetching) return;
 
@@ -162,27 +149,11 @@ class _PengajuanPageState extends State<PengajuanPage>
     super.dispose();
   }
 
-  // ==========================================
   // STATUS PENGAJUAN DAN PUBLIKASI
-  // ==========================================
-
   String _status(Map<String, dynamic> item) {
     return (item['status_pengajuan'] ?? '').toString().trim().toLowerCase();
   }
 
-  String _lombaStatus(Map<String, dynamic> item) {
-    final lomba = item['lomba'];
-
-    if (lomba is Map) {
-      return (lomba['status_lomba'] ?? '').toString().trim().toLowerCase();
-    }
-
-    return (item['status_lomba'] ?? '').toString().trim().toLowerCase();
-  }
-
-  bool _isActive(Map<String, dynamic> item) {
-    return _status(item) == 'disetujui' && _lombaStatus(item) == 'aktif';
-  }
 
   String _itemCategory(Map<String, dynamic> item) {
     final status = _status(item);
@@ -190,10 +161,6 @@ class _PengajuanPageState extends State<PengajuanPage>
     if (status == 'menunggu') return 'Menunggu';
 
     if (status == 'ditolak') return 'Ditolak';
-
-    if (status == 'disetujui' && _isActive(item)) {
-      return 'Sedang Aktif';
-    }
 
     if (status == 'disetujui') return 'Diterima';
 
@@ -203,7 +170,7 @@ class _PengajuanPageState extends State<PengajuanPage>
   bool _matchesFilter(Map<String, dynamic> item, String? filter) {
     final status = _status(item);
 
-    if (filter == null) return true;
+    if (filter == null || filter == 'Semua') return true;
 
     switch (filter) {
       case 'Menunggu':
@@ -213,36 +180,27 @@ class _PengajuanPageState extends State<PengajuanPage>
         return status == 'ditolak';
 
       case 'Diterima':
-        return status == 'disetujui' && _lombaStatus(item) != 'aktif';
-
-      case 'Sedang Aktif':
-        return status == 'disetujui' && _lombaStatus(item) == 'aktif';
+        return status == 'disetujui';
 
       default:
         return true;
     }
   }
 
-  // ==========================================
   // FILTER DAN JUMLAH DATA
-  // ==========================================
-
   int _count(String category) {
     return _items.where((item) => _matchesFilter(item, category)).length;
   }
 
   List<Map<String, dynamic>> get _filteredItems {
-    if (_activeFilter == null) return _items;
+    if (_activeFilter == null || _activeFilter == 'Semua') return _items;
 
     return _items
         .where((item) => _matchesFilter(item, _activeFilter))
         .toList(growable: false);
   }
 
-  // ==========================================
   // INFORMASI PENYELENGGARA
-  // ==========================================
-
   String _organizer(Map<String, dynamic> item) {
     final organizer = item['penyelenggara'];
 
@@ -255,10 +213,6 @@ class _PengajuanPageState extends State<PengajuanPage>
 
     return organizer?.toString() ?? 'Penyelenggara tidak tersedia';
   }
-
-  // ==========================================
-  // INFORMASI KATEGORI
-  // ==========================================
 
   String _category(Map<String, dynamic> item) {
     final category = item['kategori'];
@@ -284,10 +238,7 @@ class _PengajuanPageState extends State<PengajuanPage>
         '${date.year}';
   }
 
-  // ==========================================
   // DETAIL PENGAJUAN
-  // ==========================================
-
   Future<void> _openDetails(Map<String, dynamic> item) async {
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
@@ -323,12 +274,12 @@ class _PengajuanPageState extends State<PengajuanPage>
     );
   }
 
-  // ==========================================
   // ICON FILTER
-  // ==========================================
-
   IconData _filterIcon(String title) {
     switch (title) {
+      case 'Semua':
+        return Icons.grid_view_rounded;
+
       case 'Menunggu':
         return Icons.schedule_rounded;
 
@@ -338,18 +289,13 @@ class _PengajuanPageState extends State<PengajuanPage>
       case 'Diterima':
         return Icons.verified_outlined;
 
-      case 'Sedang Aktif':
-        return Icons.play_circle_outline_rounded;
 
       default:
         return Icons.category_outlined;
     }
   }
 
-  // ==========================================
   // KARTU FILTER
-  // ==========================================
-
   Widget _filter(String title) {
     final active = _activeFilter == title;
     final foreground = active ? Colors.white : _primaryDark;
@@ -358,7 +304,7 @@ class _PengajuanPageState extends State<PengajuanPage>
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => setState(() {
-          _activeFilter = active ? null : title;
+          _activeFilter = title;
         }),
         child: AnimatedContainer(
           duration: Duration(milliseconds: 180),
@@ -402,24 +348,18 @@ class _PengajuanPageState extends State<PengajuanPage>
     );
   }
 
-  // ==========================================
   // TAMPILAN KOSONG
-  // ==========================================
-
   Widget _emptyState() => TLPlayful.empty(
     context,
     title: 'Belum ada pengajuan',
-    message: _activeFilter == null
+    message: _activeFilter == null || _activeFilter == 'Semua'
         ? 'Belum ada pengajuan lomba yang perlu diperiksa.'
         : 'Tidak ada lomba dengan status $_activeFilter.',
     icon: Icons.fact_check_outlined,
     accent: context.tl.mint,
   );
 
-  // ==========================================
   // HEADER HALAMAN
-  // ==========================================
-
   Widget _header() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -458,10 +398,7 @@ class _PengajuanPageState extends State<PengajuanPage>
     ],
   );
 
-  // ==========================================
   // HEADER DAFTAR PENGAJUAN
-  // ==========================================
-
   Widget _listHeader(int total) {
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 25, 20, 13),
@@ -498,10 +435,7 @@ class _PengajuanPageState extends State<PengajuanPage>
     );
   }
 
-  // ==========================================
   // TAMPILAN ERROR
-  // ==========================================
-
   Widget _errorState() {
     return Center(
       child: Padding(
@@ -540,10 +474,7 @@ class _PengajuanPageState extends State<PengajuanPage>
     );
   }
 
-  // ==========================================
   // BUILD UTAMA
-  // ==========================================
-
   @override
   Widget build(BuildContext context) {
     final items = _filteredItems;

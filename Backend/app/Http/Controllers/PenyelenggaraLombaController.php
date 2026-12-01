@@ -75,7 +75,7 @@ class PenyelenggaraLombaController extends Controller
                     'poster_url' => $pengajuan?->poster_lomba
                         ? url('/api/poster-lomba/' . rawurlencode(basename($pengajuan->poster_lomba)))
                         : null,
-                    'status_lomba' => $lomba->penghentian ? 'Dihentikan' : $lomba->status_lomba,
+                    'status_lomba' => $lomba->status_lomba,
                     'status_pengajuan' => $pengajuan?->status_pengajuan,
                     'tanggal_pelaksanaan' => $pengajuan?->tanggal_pelaksanaan?->format('Y-m-d'),
                     'batas_pendaftaran' => $pengajuan?->batas_pendaftaran?->format('Y-m-d'),

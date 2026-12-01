@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import '../../config/appTheme.dart';
 import '../../design_system/tl_playful.dart';
 import '../../services/api_service.dart';
-import 'adminLombaDetailPage.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   final String token;
@@ -405,59 +404,108 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              SizedBox(height: 13),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final gap = 11.0;
-                  final half = (constraints.maxWidth - gap) / 2;
-                  return Column(
-                    children: [
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: half,
-                            height: 132,
-                            child: _shortcut(
-                              'Kategori Lomba',
-                              'Tambah, edit, dan hapus kategori',
-                              Icons.category_rounded,
-                              () =>
-                                  _open(AdminCategoryPage(token: widget.token)),
-                            ),
+              const SizedBox(height: 13),
+              Material(
+                color: const Color(0xFF171717),
+                borderRadius: BorderRadius.circular(25),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(25),
+                  onTap: () =>
+                      _open(AdminCategoryPage(token: widget.token)),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(19),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF171717),
+                      borderRadius: BorderRadius.circular(25),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: .08),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .13),
+                            borderRadius: BorderRadius.circular(17),
                           ),
-                          SizedBox(width: gap),
-                          SizedBox(
-                            width: half,
-                            height: 132,
-                            child: _shortcut(
-                              'Seluruh Lomba',
-                              'Lihat semua lomba dan statusnya',
-                              Icons.emoji_events_outlined,
-                              () => _open(
-                                AdminListPage(
-                                  token: widget.token,
-                                  users: false,
+                          child: const Icon(
+                            Icons.category_rounded,
+                            color: Colors.white,
+                            size: 27,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'MASTER DATA',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: .58),
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.3,
                                 ),
                               ),
-                            ),
+                              const SizedBox(height: 5),
+                              const Text(
+                                'Kategori Lomba',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -.2,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                'Atur kategori untuk mengelompokkan dan menata kompetisi di platform.',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: .72),
+                                  fontSize: 11,
+                                  height: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 13),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text(
+                                    'Kelola kategori',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: Colors.white.withValues(alpha: .9),
+                                    size: 15,
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 11),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 112,
-                        child: _shortcut(
-                          'Pengajuan Lomba',
-                          'Tinjau dan verifikasi pengajuan baru',
-                          Icons.assignment_turned_in_outlined,
-                          widget.onOpenPengajuan,
-                          dark: true,
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: Colors.white.withValues(alpha: .8),
+                          size: 23,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -735,175 +783,6 @@ class _AdminCategoryPageState extends State<AdminCategoryPage> {
                 );
               },
             ),
-          ),
-  );
-}
-
-class AdminListPage extends StatefulWidget {
-  final String token;
-  final bool users;
-  const AdminListPage({super.key, required this.token, required this.users});
-  @override
-  State<AdminListPage> createState() => _AdminListPageState();
-}
-
-class _AdminListPageState extends State<AdminListPage> {
-  List<Map<String, dynamic>> _items = [];
-  bool _loading = true;
-  String? _error;
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final data = widget.users
-          ? await ApiService.getAdminUsers(token: widget.token)
-          : await ApiService.getAdminLomba(token: widget.token);
-      if (mounted) {
-        setState(() {
-          _items = data;
-          _loading = false;
-          _error = null;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = e.toString();
-        });
-      }
-    }
-  }
-
-  Widget _competitionGridCard(Map<String, dynamic> item) {
-    final imagePath =
-        item['poster_lomba']?.toString() ?? item['poster']?.toString() ?? '';
-    return CompetitionPosterCard(
-      compact: true,
-      height: 278,
-      title: '${item['nama_lomba'] ?? 'Lomba tanpa nama'}',
-      posterUrl: ApiService.publicStorageUrl(imagePath),
-      category:
-          '${item['kategori'] is Map ? (item['kategori'] as Map)['nama_kategori'] ?? 'Kompetisi' : 'Kompetisi'}',
-      organizer: '${item['penyelenggara'] ?? ''}',
-      status: '${item['status_lomba'] ?? ''}',
-      date: '${item['tanggal_pelaksanaan'] ?? ''}',
-      meta: '${item['biaya'] ?? ''}'.trim().isEmpty
-          ? 'Kelola kompetisi'
-          : 'Biaya: ${item['biaya']}',
-      secondaryMeta: 'Kuota: ${item['kuota_peserta'] ?? '-'} peserta',
-      onTap: () async {
-        final id = int.tryParse('${item['id_lomba']}');
-        if (id == null) return;
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                AdminLombaDetailPage(token: widget.token, lombaId: id),
-          ),
-        );
-        if (mounted) _load();
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(widget.users ? 'Daftar Pengguna' : 'Seluruh Lomba'),
-      backgroundColor: context.tl.background,
-      foregroundColor: context.tl.navy,
-    ),
-    body: _loading
-        ? Center(child: CircularProgressIndicator())
-        : _error != null
-        ? Center(child: Text(_error!))
-        : RefreshIndicator(
-            onRefresh: _load,
-            child: !widget.users
-                ? ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
-                    children: [
-                      _sectionIntro(
-                        context,
-                        'Semua Lomba',
-                        '${_items.length} data tersedia • Tarik ke bawah untuk memperbarui.',
-                        Icons.emoji_events_outlined,
-                      ),
-                      const SizedBox(height: 14),
-                      CompetitionCardGrid(
-                        itemCount: _items.length,
-                        itemBuilder: (context, index) =>
-                            _competitionGridCard(_items[index]),
-                      ),
-                    ],
-                  )
-                : ListView.separated(
-                    padding: EdgeInsets.fromLTRB(16, 12, 16, 120),
-                    itemCount: _items.length + 1,
-                    separatorBuilder: (_, _) => SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return _sectionIntro(
-                          context,
-                          widget.users ? 'Daftar Pengguna' : 'Semua Lomba',
-                          '${_items.length} data tersedia • Tarik ke bawah untuk memperbarui.',
-                          Icons.emoji_events_outlined,
-                        );
-                      }
-                      index--;
-                      final item = _items[index];
-                      final title = widget.users
-                          ? '${item['username']}'
-                          : '${item['nama_lomba']}';
-                      final subtitle = widget.users
-                          ? '${item['role']}'
-                          : '${item['penyelenggara']} • ${item['status_lomba']}';
-                      if (!widget.users) {
-                        final imagePath =
-                            item['poster_lomba']?.toString() ??
-                            item['poster']?.toString() ??
-                            '';
-                        return CompetitionPosterCard(
-                          title: title,
-                          posterUrl: ApiService.publicStorageUrl(imagePath),
-                          category:
-                              '${item['kategori'] is Map ? (item['kategori'] as Map)['nama_kategori'] ?? 'Kompetisi' : 'Kompetisi'}',
-                          organizer: '${item['penyelenggara'] ?? ''}',
-                          status: '${item['status_lomba'] ?? ''}',
-                          meta: 'Kelola kompetisi',
-                          secondaryMeta: 'Buka detail & tindakan admin',
-                          date: '${item['tanggal_pelaksanaan'] ?? ''}',
-                          onTap: () async {
-                            final id = int.tryParse('${item['id_lomba']}');
-                            if (id == null) return;
-                            await Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => AdminLombaDetailPage(
-                                  token: widget.token,
-                                  lombaId: id,
-                                ),
-                              ),
-                            );
-                            if (mounted) _load();
-                          },
-                        );
-                      }
-                      return Card(
-                        child: ListTile(
-                          title: Text(
-                            title,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          subtitle: Text(subtitle),
-                          leading: const Icon(Icons.person_outline_rounded),
-                        ),
-                      );
-                    },
-                  ),
           ),
   );
 }

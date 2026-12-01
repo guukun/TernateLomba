@@ -73,7 +73,7 @@ class LombaController extends Controller
         app(LombaLifecycleService::class)->sync();
 
         $lomba = Lomba::query()
-            ->with(['pengajuan.kategori', 'pengajuan.penyelenggara', 'pengajuan.informasiTambahan', 'penghentian'])
+            ->with(['pengajuan.kategori', 'pengajuan.penyelenggara', 'pengajuan.informasiTambahan'])
             ->withCount([
                 'pendaftaran as jumlah_peserta' => function ($query) {
                     $query->where('status_pendaftaran', 'Diterima');
@@ -135,10 +135,7 @@ class LombaController extends Controller
             'poster_url' => $pengajuan->poster_lomba
                 ? url('/api/poster-lomba/' . rawurlencode(basename($pengajuan->poster_lomba)))
                 : null,
-            'status_lomba' => $lomba->status_efektif,
-            'jenis_tindakan' => $lomba->penghentian?->jenis_tindakan,
-            'alasan_penghentian' => $lomba->penghentian?->alasan,
-            'dihentikan_at' => $lomba->penghentian?->dihentikan_at?->toIso8601String(),
+            'status_lomba' => $lomba->status_lomba,
             'kategori' => $kategori ? [
                 'id_kategori' => $kategori->id_kategori,
                 'nama_kategori' => $kategori->nama_kategori,

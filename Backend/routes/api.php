@@ -196,6 +196,4 @@ Route::middleware(AuthenticateApiToken::class)->group(function () {
     Route::get('/admin/pengguna', [\App\Http\Controllers\AdminPanelController::class, 'users']);
     Route::get('/admin/semua-lomba', [\App\Http\Controllers\AdminPanelController::class, 'lomba']);
     Route::get('/admin/semua-lomba/{id}', [\App\Http\Controllers\AdminLombaActionController::class, 'show'])->whereNumber('id');
-    Route::patch('/admin/semua-lomba/{id}/batalkan', [\App\Http\Controllers\AdminLombaActionController::class, 'cancel'])->whereNumber('id')->middleware('throttle:5,1');
-    Route::patch('/admin/semua-lomba/{id}/hentikan', [\App\Http\Controllers\AdminLombaActionController::class, 'stop'])->whereNumber('id')->middleware('throttle:5,1');
 });

@@ -652,25 +652,14 @@ class _ProfilePageState extends State<ProfilePage> {
     child: Divider(height: 1, thickness: 1, color: borderColor),
   );
 
-  Widget _buildHelpMenu() {
+  Widget _buildInfoMenu() {
     return Container(
       decoration: _cardDecoration(),
-      child: Column(
-        children: [
-          _menuRow(
-            icon: Icons.help_outline_rounded,
-            title: 'Pusat Bantuan',
-            subtitle: 'Panduan dan pertanyaan umum',
-            onTap: _showHelp,
-          ),
-          _menuDivider(),
-          _menuRow(
-            icon: Icons.info_outline_rounded,
-            title: 'Tentang TernateLomba',
-            subtitle: 'Informasi aplikasi dan versi',
-            onTap: _showAbout,
-          ),
-        ],
+      child: _menuRow(
+        icon: Icons.info_outline_rounded,
+        title: 'Bantuan & Tentang',
+        subtitle: 'Panduan penggunaan dan informasi aplikasi',
+        onTap: _showHelpAndAbout,
       ),
     );
   }
@@ -753,88 +742,94 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Future<void> _showHelp() => _showInfoSheet(
-    title: 'Pusat Bantuan',
-    icon: Icons.help_outline_rounded,
-    content: Container(
-      decoration: _cardDecoration(),
-      child: Column(
-        children: [
-          _faqItem(
-            'Bagaimana mencari lomba?',
-            'Buka Beranda atau Jelajahi Lomba. Gunakan kolom pencarian dan filter kategori untuk menemukan lomba.',
-          ),
-          _menuDivider(),
-          _faqItem(
-            'Bagaimana cara mengikuti lomba?',
-            'Pilih lomba, baca detail dan persyaratannya, lalu isi formulir pendaftaran jika pendaftaran masih dibuka.',
-          ),
-          _menuDivider(),
-          _faqItem(
-            'Bagaimana membuat lomba?',
-            'Buka Lomba Saya, ketuk tombol Ajukan Lomba, lalu lengkapi setiap tahap formulir. Pengajuan akan diperiksa administrator.',
-          ),
-          _menuDivider(),
-          _faqItem(
-            'Di mana saya melihat status lomba?',
-            'Buka Lomba Saya untuk melihat lomba yang diikuti dan dibuat, serta status pengajuan atau pendaftaran.',
-          ),
-          _menuDivider(),
-          _faqItem(
-            'Bagaimana menggunakan chat?',
-            'Buka tab Chat pada navigasi utama, lalu pilih percakapan lomba yang tersedia untuk akunmu.',
-          ),
-          _menuDivider(),
-          _faqItem(
-            'Bagaimana mengganti foto profil?',
-            'Buka Profil, kemudian ketuk foto profil untuk memilih gambar baru dari galeri.',
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Future<void> _showAbout() => _showInfoSheet(
-    title: 'Tentang TernateLomba',
+  Future<void> _showHelpAndAbout() => _showInfoSheet(
+    title: 'Bantuan & Tentang',
     icon: Icons.info_outline_rounded,
-    content: Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(20),
-      decoration: _cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: cream,
-              borderRadius: BorderRadius.circular(17),
-            ),
-            child: Icon(Icons.emoji_events_rounded, size: 30, color: primary),
+    content: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          decoration: _cardDecoration(),
+          child: Column(
+            children: [
+              _faqItem(
+                'Bagaimana mencari lomba?',
+                'Buka Beranda. Gunakan kolom pencarian dan filter kategori untuk menemukan lomba.',
+              ),
+              _menuDivider(),
+              _faqItem(
+                'Bagaimana cara mengikuti lomba?',
+                'Pilih lomba, baca detail dan persyaratannya, lalu isi formulir pendaftaran jika pendaftaran masih dibuka.',
+              ),
+              _menuDivider(),
+              _faqItem(
+                'Bagaimana membuat lomba?',
+                'Buka Lomba Saya, ketuk tombol Ajukan Lomba, lalu lengkapi formulir. Pengajuan akan diperiksa administrator.',
+              ),
+              _menuDivider(),
+              _faqItem(
+                'Di mana melihat status lomba?',
+                'Buka Lomba Saya untuk melihat status pengajuan atau pendaftaran lomba.',
+              ),
+              _menuDivider(),
+              _faqItem(
+                'Bagaimana menggunakan chat?',
+                'Buka tab Chat pada navigasi utama, lalu pilih percakapan lomba yang tersedia untuk akunmu.',
+              ),
+              _menuDivider(),
+              _faqItem(
+                'Bagaimana mengganti foto profil?',
+                'Buka Profil, kemudian ketuk foto profil untuk memilih gambar baru dari galeri.',
+              ),
+            ],
           ),
-          SizedBox(height: 16),
-          Text(
-            'TernateLomba',
-            style: TextStyle(
-              color: textColor,
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
-            ),
+        ),
+        SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(20),
+          decoration: _cardDecoration(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: cream,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Icon(Icons.emoji_events_rounded, size: 27, color: primary),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'TernateLomba',
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12),
+              Text(
+                'TernateLomba adalah platform informasi lomba yang membantu pengguna menemukan, mengikuti, dan mengajukan lomba dalam satu aplikasi.',
+                style: TextStyle(color: muted, fontSize: 13, height: 1.6),
+              ),
+              SizedBox(height: 12),
+              Divider(color: borderColor),
+              _infoLine('Versi aplikasi', '1.0.0+1'),
+            ],
           ),
-          SizedBox(height: 9),
-          Text(
-            'TernateLomba adalah platform informasi lomba yang membantu pengguna menemukan, mengikuti, dan mengajukan lomba dalam satu aplikasi.',
-            style: TextStyle(color: muted, fontSize: 13, height: 1.65),
-          ),
-          SizedBox(height: 18),
-          Divider(color: borderColor),
-          _infoLine('Versi aplikasi', '1.0.0+1'),
-        ],
-      ),
+        ),
+      ],
     ),
   );
-
   // ==========================================
   // LOGOUT BUTTON
   // ==========================================
@@ -909,9 +904,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
                     SizedBox(height: 28),
 
-                    _sectionHeading('BANTUAN & INFORMASI'),
+                    _sectionHeading('INFORMASI'),
 
-                    _buildHelpMenu(),
+                    _buildInfoMenu(),
 
                     SizedBox(height: 28),
 

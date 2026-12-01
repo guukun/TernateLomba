@@ -424,7 +424,7 @@ class PengajuanLombaController extends Controller
             ] : null,
             'lomba' => $item->lomba ? [
                 'id_lomba' => $item->lomba->id_lomba,
-                'status_lomba' => $item->lomba->status_efektif,
+                'status_lomba' => $item->lomba->status_lomba,
                 'jumlah_peserta_diterima' => (int) ($item->lomba->jumlah_peserta_diterima ?? 0),
                 'jumlah_peserta_menunggu' => (int) ($item->lomba->jumlah_peserta_menunggu ?? 0),
                 'jumlah_peserta_ditolak' => (int) ($item->lomba->jumlah_peserta_ditolak ?? 0),

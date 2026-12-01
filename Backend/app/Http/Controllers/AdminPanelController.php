@@ -24,9 +24,7 @@ class AdminPanelController extends Controller
             'jumlah_kategori' => KategoriLomba::count(),
             'jumlah_pengguna' => User::count(),
             'lomba_aktif' => Lomba::where('status_lomba', 'Aktif')->count(),
-            'lomba_selesai' => Lomba::where('status_lomba', 'Selesai')->whereDoesntHave('penghentian')->count(),
-            'lomba_dihentikan' => Lomba::whereHas('penghentian', fn ($query) => $query->where('jenis_tindakan', 'Hentikan'))->count(),
-            'lomba_dibatalkan' => Lomba::whereHas('penghentian', fn ($query) => $query->where('jenis_tindakan', 'Batalkan'))->count(),
+            'lomba_selesai' => Lomba::where('status_lomba', 'Selesai')->count(),
             'pengajuan_menunggu' => PengajuanLomba::where('status_pengajuan', 'Menunggu')->count(),
             'pendaftaran_menunggu' => Pendaftaran::where('status_pendaftaran', 'Menunggu')->count(),
         ]]);
@@ -88,13 +86,13 @@ class AdminPanelController extends Controller
     public function lomba(Request $request): JsonResponse
     {
         $this->authorizeAdmin($request);
-        $items = Lomba::query()->with(['pengajuan.penyelenggara', 'pengajuan.kategori', 'penghentian'])
+        $items = Lomba::query()->with(['pengajuan.penyelenggara', 'pengajuan.kategori'])
             ->orderByDesc('id_lomba')->limit(100)->get();
         return response()->json(['data' => $items->map(fn (Lomba $item) => [
             'id_lomba' => $item->id_lomba,
             'nama_lomba' => $item->pengajuan?->nama_lomba,
             'penyelenggara' => $item->pengajuan?->penyelenggara?->username,
-            'status_lomba' => $item->status_efektif,
+            'status_lomba' => $item->status_lomba,
             'poster_lomba' => $item->pengajuan?->poster_lomba,
             'tanggal_pelaksanaan' => $item->pengajuan?->tanggal_pelaksanaan?->format('Y-m-d'),
             'kategori' => ['nama_kategori' => $item->pengajuan?->kategori?->nama_kategori ?? 'Kompetisi'],

@@ -134,7 +134,7 @@ class _AdminLombaPageState extends State<AdminLombaPage> {
                             width: 68,
                             height: 82,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
+                            errorBuilder: (_, _, _) => Container(
                               width: 68,
                               height: 82,
                               color: context.tl.fieldBg,

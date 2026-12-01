@@ -1,6 +1,4 @@
 import '../../widgets/app_feedback.dart';
-import '../../widgets/competition_poster_card.dart';
-import '../../widgets/competition_card_grid.dart';
 
 import 'dart:async';
 
